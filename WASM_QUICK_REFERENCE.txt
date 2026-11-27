@@ -1,0 +1,216 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                    D2 WASM BUILD SETUP - QUICK REFERENCE                  ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+CLONED REPOSITORY
+├─ Location: /Users/dirk/Documents/projects/d2-upstream
+├─ Remote: https://github.com/terrastruct/d2 (terrastruct/d2.git)
+└─ Status: Clean clone (no modifications needed)
+
+───────────────────────────────────────────────────────────────────────────
+
+CORE WASM STRUCTURE
+
+Directory Tree
+  d2js/
+  ├── js.go (WASM entry point, build tag: js && wasm)
+  ├── d2wasm/ (WASM API)
+  │   ├── api.go (registration wrapper)
+  │   ├── functions.go (12 exported functions)
+  │   └── types.go (request/response types)
+  └── js/ (JavaScript wrapper, published to npm)
+      ├── src/ (TypeScript/JavaScript source)
+      ├── wasm/ (d2.wasm binary + wasm_exec.js)
+      ├── build.js (Bun build script)
+      └── make.sh (build orchestration)
+
+───────────────────────────────────────────────────────────────────────────
+
+BUILD TAGS & CONDITIONAL COMPILATION
+
+WASM Build Tag (js && wasm):
+  ✓ d2js/js.go
+  ✓ d2js/d2wasm/api.go
+  ✓ d2js/d2wasm/functions.go
+  ✓ d2js/d2wasm/types.go
+  ✓ lib/jsrunner/js.go (syscall/js native runtime)
+
+Server Build Tag (!js && !wasm):
+  ✓ lib/jsrunner/goja.go (Goja pure-Go JS engine)
+
+Runtime Selection:
+  • WASM → syscall/js (native browser/Node JS engine)
+  • Server → Goja (embedded JS interpreter)
+  • Shared interface: JSRunner with Engine enum
+
+───────────────────────────────────────────────────────────────────────────
+
+EXPORTED WASM FUNCTIONS (12 TOTAL)
+
+Registered via api.Register() in d2js/js.go:
+
+LSP/IDE Functions:
+  1. GetCompletions(args) → CompletionResponse
+  2. GetParentID(args) → string (parent identifier)
+  3. GetObjOrder(args) → object order map
+  4. GetRefRanges(args) → RefRangesResponse
+
+Layout Functions:
+  5. GetELKGraph(args) → elk graph object
+
+Compilation:
+  6. Compile(args) → CompileResponse (parse + layout)
+  7. Render(args) → SVG string (or ASCII)
+
+Navigation:
+  8. GetBoardAtPosition(args) → BoardPositionResponse
+
+Encoding:
+  9. Encode(args) → encoded string
+ 10. Decode(args) → diagram object
+
+Versioning:
+ 11. GetVersion() → D2 version string
+ 12. GetJSVersion() → JS wrapper version
+
+───────────────────────────────────────────────────────────────────────────
+
+FUNCTION SIGNATURE PATTERN
+
+Go Side (d2wasm/functions.go):
+  func FunctionName(args []js.Value) (interface{}, error) {
+    // Parse JSON from args[0].String()
+    // Execute logic
+    // Return data or WASMError
+  }
+
+API Wrapper (d2wasm/api.go):
+  func wrapWASMCall(fn ...) js.Func {
+    // Recover from panics
+    // Wrap response as WASMResponse {data, error}
+    // Return JSON string to JavaScript
+  }
+
+Response Format:
+  {
+    "data": <any>,
+    "error": {"message": "...", "code": 400|500}
+  }
+
+───────────────────────────────────────────────────────────────────────────
+
+KEY DATA STRUCTURES (d2wasm/types.go)
+
+CompileRequest:
+  FS map[string]string
+  InputPath *string (default: "index")
+  Opts *CompileOptions
+
+RenderOptions:
+  sketch, center, pad, scale
+  themeID, darkThemeID
+  layout ("dagre" | "elk")
+  fontRegular, fontItalic, fontBold, fontSemibold ([]byte)
+  ASCII, noXMLTag, salt
+  animateInterval, animateTarget
+
+───────────────────────────────────────────────────────────────────────────
+
+BUILD PROCESS
+
+WASM Compilation:
+  GOOS=js GOARCH=wasm go build \
+    -ldflags='-s -w -X oss.terrastruct.com/d2/d2js/d2wasm.jsVersion=${JS_VERSION}' \
+    -trimpath -o main.wasm ./d2js
+
+Optimization (optional):
+  wasm-opt -Oz --enable-bulk-memory-opt main.wasm -o main.wasm
+
+Output:
+  d2js/js/wasm/d2.wasm
+
+Build Commands (from d2js/js/):
+  ./make.sh all        (full build: WASM + JS)
+  ./make.sh build      (WASM rebuild only)
+  ./make.sh dev        (watch mode with dev server)
+  ./make.sh test       (run tests)
+
+───────────────────────────────────────────────────────────────────────────
+
+DEPENDENCIES
+
+Go Module: oss.terrastruct.com/d2
+Version: 1.25
+
+Critical packages:
+  github.com/dop251/goja (server-side JS, not used in WASM)
+  golang.org/x/image (image processing)
+  golang.org/x/text (text rendering)
+  
+Layout Engines (bundled):
+  d2layouts/d2dagrelayout (default)
+  d2layouts/d2elklayout (alternative)
+
+WASM Runtime:
+  stdlib syscall/js (no external dependencies)
+
+───────────────────────────────────────────────────────────────────────────
+
+JAVASCRIPT WRAPPER (npm: @terrastruct/d2)
+
+Published version: 0.1.33
+Installation: npm install @terrastruct/d2
+
+Usage:
+  import { D2 } from '@terrastruct/d2';
+  
+  const d2 = new D2();
+  const result = await d2.compile('x -> y');
+  const svg = await d2.render(result.diagram);
+
+Architecture:
+  • Web Worker for WASM execution (avoid blocking)
+  • Browser & Node.js support via platform detection
+  • ESM & CJS exports
+  • TypeScript type definitions included
+
+───────────────────────────────────────────────────────────────────────────
+
+ENTRY POINT (d2js/js.go)
+
+main() {
+  api := d2wasm.NewD2API()
+  api.Register("functionName", d2wasm.FunctionName) // 12× registration
+  api.ExportTo(js.Global())  // Export to window.d2 or globalThis.d2
+  
+  // Callback for JS to detect WASM ready
+  if cb := js.Global().Get("onWasmInitialized"); !cb.IsUndefined() {
+    cb.Invoke()
+  }
+  
+  select {}  // Block (WASM runs event loop)
+}
+
+───────────────────────────────────────────────────────────────────────────
+
+INTEGRATION CHECKLIST FOR TYPST PLUGIN
+
+✓ WASM binary location: d2js/js/wasm/d2.wasm
+✓ Exported functions: globalThis.d2.* (12 functions)
+✓ Request format: JSON string via syscall/js
+✓ Response format: JSON {data, error} structure
+✓ Platform support: Browser & Node.js via workers
+✓ No external JS dependencies in WASM
+✓ Virtual filesystem support (for imports)
+✓ Multiple layout engines (dagre, elk)
+✓ Custom fonts support (TTF as byte arrays)
+✓ Theme system (built-in + custom overrides)
+
+───────────────────────────────────────────────────────────────────────────
+
+REFERENCE DOCUMENTS
+
+✓ Full Analysis: /Users/dirk/Documents/projects/d2/WASM_BUILD_ANALYSIS.md
+✓ This File: /Users/dirk/Documents/projects/d2/WASM_QUICK_REFERENCE.txt
+✓ Source: /Users/dirk/Documents/projects/d2-upstream/ (cloned repo)
+

@@ -1,0 +1,166 @@
+direction: down
+
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+
+ELK Architecture Diagram: {
+  shape: box
+  style: {
+    fill: "#f5f5f5"
+  }
+
+  Data Sources: {
+    Web Server Logs {
+      icon: https://icons.terrastruct.com/essentials/220-layers.svg
+    }
+    Application Logs {
+      icon: https://icons.terrastruct.com/essentials/220-layers.svg
+    }
+    System Metrics {
+      icon: https://icons.terrastruct.com/essentials/181-cpu.svg
+    }
+    Security Events {
+      icon: https://icons.terrastruct.com/essentials/278-shield.svg
+    }
+  }
+
+  Web Server Logs -> Filebeat: collect
+  Application Logs -> Filebeat: collect
+  System Metrics -> Metricbeat: collect
+  Security Events -> Auditbeat: collect
+
+  Beats Layer: {
+    style: {
+      fill: "#ffe0b2"
+    }
+
+    Filebeat {
+      icon: https://icons.terrastruct.com/essentials/220-layers.svg
+    }
+    Metricbeat {
+      icon: https://icons.terrastruct.com/essentials/181-cpu.svg
+    }
+    Auditbeat {
+      icon: https://icons.terrastruct.com/essentials/278-shield.svg
+    }
+
+    Filebeat -> Logstash: forward logs
+    Metricbeat -> Logstash: forward metrics
+    Auditbeat -> Logstash: forward events
+  }
+
+  Logstash: {
+    shape: cylinder
+    icon: https://icons.terrastruct.com/essentials/220-layers.svg
+    style: {
+      fill: "#e1bee7"
+    }
+
+    Filter 1: Parse JSON {
+      shape: box
+    }
+    Filter 2: Extract Fields {
+      shape: box
+    }
+    Filter 3: Enrich Data {
+      shape: box
+    }
+
+    "Logstash.Filter 1" -> "Logstash.Filter 2"
+    "Logstash.Filter 2" -> "Logstash.Filter 3"
+  }
+
+  Elasticsearch: {
+    shape: cylinder
+    style: {
+      fill: "#c8e6c9"
+      stroke: "#4caf50"
+    }
+
+    Node 1 {
+      icon: https://icons.terrastruct.com/essentials/181-cpu.svg
+    }
+    Node 2 {
+      icon: https://icons.terrastruct.com/essentials/181-cpu.svg
+    }
+    Node 3 {
+      icon: https://icons.terrastruct.com/essentials/181-cpu.svg
+    }
+
+    Indexing Layer {
+      shape: text
+      style.font-size: 12
+      near: top-center
+    }
+
+    Node 1 -> Node 2: replicate
+    Node 2 -> Node 3: replicate
+  }
+
+  Logstash -> Elasticsearch: index data
+
+  Kibana: {
+    shape: box
+    style: {
+      fill: "#f0f4c3"
+      stroke: "#ff9800"
+    }
+
+    Dashboards {
+      icon: https://icons.terrastruct.com/essentials/200-monitor.svg
+    }
+    Visualizations {
+      icon: https://icons.terrastruct.com/essentials/202-chart.svg
+    }
+    Logs Explorer {
+      icon: https://icons.terrastruct.com/essentials/220-layers.svg
+    }
+    Alerts {
+      icon: https://icons.terrastruct.com/essentials/122-bell.svg
+    }
+
+    Dashboards -> Elasticsearch: query
+    Visualizations -> Elasticsearch: query
+    Logs Explorer -> Elasticsearch: query
+    Alerts -> Elasticsearch: query
+  }
+
+  Users: {
+    DevOps Team {
+      icon: https://icons.terrastruct.com/essentials/207-chat.svg
+    }
+    Security Team {
+      icon: https://icons.terrastruct.com/essentials/278-shield.svg
+    }
+    Application Team {
+      icon: https://icons.terrastruct.com/essentials/181-cpu.svg
+    }
+  }
+
+  DevOps Team -> "Kibana.Dashboards"
+  Security Team -> "Kibana.Alerts"
+  Application Team -> "Kibana.Logs Explorer"
+
+  Monitoring: {
+    style: {
+      fill: "#ffebee"
+    }
+
+    CPU Usage {
+      icon: https://icons.terrastruct.com/essentials/181-cpu.svg
+    }
+    Disk Space {
+      icon: https://icons.terrastruct.com/essentials/116-folder.svg
+    }
+    Memory Usage {
+      icon: https://icons.terrastruct.com/essentials/181-cpu.svg
+    }
+
+    "CPU Usage" -> Kibana: alert on threshold
+    "Disk Space" -> Kibana: alert on threshold
+    "Memory Usage" -> Kibana: alert on threshold
+  }
+}

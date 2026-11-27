@@ -1,0 +1,12 @@
+[package]
+name = "d2"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Dirk"]
+license = "MIT"
+description = "Render D2 diagrams in Typst using streaming CLI output"
+repository = "https://github.com/terrastruct/d2"
+keywords = ["diagrams", "d2", "visualization"]
+
+[tool.typst-package]
+exclude = ["tests/", "examples/"]

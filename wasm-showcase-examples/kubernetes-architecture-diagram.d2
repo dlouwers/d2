@@ -1,0 +1,143 @@
+direction: down
+
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+
+Kubernetes Cluster: {
+  shape: sql_table
+  style: {
+    fill: "#e8f4f8"
+  }
+
+  Control Plane: {
+    shape: box
+    style: {
+      fill: "#fff4e6"
+      stroke: "#ff9800"
+    }
+
+    API Server: {
+      icon: https://icons.terrastruct.com/essentials/277-api.svg
+    }
+    Scheduler: {
+      icon: https://icons.terrastruct.com/essentials/220-layers.svg
+    }
+    Controller Manager: {
+      icon: https://icons.terrastruct.com/essentials/176-settings.svg
+    }
+    etcd: {
+      icon: https://icons.terrastruct.com/essentials/117-database.svg
+      shape: cylinder
+    }
+
+    API Server -> Scheduler: schedules pods
+    API Server -> Controller Manager
+    API Server -> etcd: reads/writes state
+  }
+
+  Worker Nodes: {
+    Node 1: {
+      shape: box
+      style: {
+        fill: "#e8f5e9"
+        stroke: "#4caf50"
+      }
+
+      kubelet: Kubelet {
+        icon: https://icons.terrastruct.com/essentials/181-cpu.svg
+      }
+      kube-proxy: Kube Proxy {
+        icon: https://icons.terrastruct.com/essentials/279-network.svg
+      }
+
+      Pod A: {
+        Container 1
+        Container 2
+      }
+      Pod B: {
+        Container 3
+      }
+
+      kubelet -> "Pod A"
+      kubelet -> "Pod B"
+      kube-proxy -> "Pod A"
+      kube-proxy -> "Pod B"
+    }
+
+    Node 2: {
+      shape: box
+      style: {
+        fill: "#e8f5e9"
+        stroke: "#4caf50"
+      }
+
+      kubelet2: Kubelet {
+        icon: https://icons.terrastruct.com/essentials/181-cpu.svg
+      }
+      kube-proxy2: Kube Proxy {
+        icon: https://icons.terrastruct.com/essentials/279-network.svg
+      }
+
+      Pod C: {
+        Container 4
+        Container 5
+      }
+
+      kubelet2 -> "Pod C"
+      kube-proxy2 -> "Pod C"
+    }
+
+    Node 3: {
+      shape: box
+      style: {
+        fill: "#e8f5e9"
+        stroke: "#4caf50"
+      }
+
+      kubelet3: Kubelet {
+        icon: https://icons.terrastruct.com/essentials/181-cpu.svg
+      }
+
+      Pod D: {
+        Container 6
+      }
+
+      kubelet3 -> "Pod D"
+    }
+  }
+
+  Control Plane -> "Worker Nodes"
+}
+
+External Users: {
+  Client
+  LoadBalancer {
+    shape: ellipse
+    icon: https://icons.terrastruct.com/essentials/279-network.svg
+  }
+
+  Client -> LoadBalancer
+}
+
+LoadBalancer -> "Kubernetes Cluster.Worker Nodes.Pod A"
+LoadBalancer -> "Kubernetes Cluster.Worker Nodes.Pod C"
+LoadBalancer -> "Kubernetes Cluster.Worker Nodes.Pod D"
+
+Monitoring: {
+  Prometheus {
+    icon: https://icons.terrastruct.com/essentials/220-layers.svg
+    shape: cylinder
+  }
+  Grafana {
+    icon: https://icons.terrastruct.com/essentials/200-monitor.svg
+  }
+
+  Prometheus -> Grafana: metrics
+}
+
+"Kubernetes Cluster.Control Plane.kubelet" -> "Monitoring.Prometheus"
+"Kubernetes Cluster.Worker Nodes.Node 1.kubelet" -> "Monitoring.Prometheus"
+"Kubernetes Cluster.Worker Nodes.Node 2.kubelet2" -> "Monitoring.Prometheus"

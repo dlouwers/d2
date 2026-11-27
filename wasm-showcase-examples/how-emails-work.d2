@@ -1,0 +1,162 @@
+direction: right
+
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+
+How Emails Work: {
+  shape: box
+  style: {
+    fill: "#f5f5f5"
+  }
+
+  Sender: {
+    style: {
+      fill: "#e3f2fd"
+    }
+
+    user: User {
+      icon: https://icons.terrastruct.com/essentials/243-user.svg
+    }
+    email_client: Email Client {
+      icon: https://icons.terrastruct.com/essentials/136-envelope.svg
+    }
+
+    user -> email_client: compose email
+  }
+
+  SMTP: {
+    style: {
+      fill: "#fff3e0"
+      stroke: "#ff9800"
+    }
+
+    smtp_server: Sender's SMTP Server {
+      icon: https://icons.terrastruct.com/essentials/001-server.svg
+      shape: cylinder
+    }
+    smtp_process: Validate & Queue {
+      shape: box
+    }
+
+    email_client -> smtp_server: SMTP protocol (port 587)
+    smtp_server -> smtp_process: process
+  }
+
+  DNS: {
+    style: {
+      fill: "#f3e5f5"
+    }
+
+    mx_lookup: MX Record Lookup {
+      icon: https://icons.terrastruct.com/essentials/279-network.svg
+    }
+    find_server: Find Recipient's Mail Server {
+      shape: box
+    }
+
+    smtp_process -> mx_lookup: query DNS
+    mx_lookup -> find_server
+  }
+
+  Internet Routing: {
+    style: {
+      fill: "#e8f5e9"
+    }
+
+    route: Email Route Over Internet {
+      shape: box
+      icon: https://icons.terrastruct.com/essentials/279-network.svg
+    }
+    hops: Multiple Hops {
+      shape: text
+      style.font-size: 12
+    }
+
+    find_server -> route: determine route
+    route -> hops
+  }
+
+  Recipient SMTP: {
+    style: {
+      fill: "#fce4ec"
+    }
+
+    recv_smtp: Recipient's SMTP Server {
+      icon: https://icons.terrastruct.com/essentials/001-server.svg
+      shape: cylinder
+    }
+    spam_check: Spam Filter & Virus Scan {
+      shape: box
+      icon: https://icons.terrastruct.com/essentials/278-shield.svg
+    }
+    auth_check: Authentication Check {
+      shape: box
+      icon: https://icons.terrastruct.com/essentials/278-shield.svg
+    }
+
+    route -> recv_smtp: SMTP delivery
+    recv_smtp -> spam_check
+    spam_check -> auth_check: if passed
+  }
+
+  Delivery: {
+    style: {
+      fill: "#e0f2f1"
+    }
+
+    mailbox: Recipient's Mailbox {
+      icon: https://icons.terrastruct.com/essentials/117-database.svg
+      shape: cylinder
+    }
+    imap_pop: IMAP/POP3 Access {
+      shape: box
+    }
+
+    auth_check -> mailbox: store email
+    mailbox -> imap_pop
+  }
+
+  Recipient Reading: {
+    style: {
+      fill: "#e3f2fd"
+    }
+
+    recipient: Recipient User {
+      icon: https://icons.terrastruct.com/essentials/243-user.svg
+    }
+    recv_client: Email Client {
+      icon: https://icons.terrastruct.com/essentials/136-envelope.svg
+    }
+
+    imap_pop -> recv_client: IMAP/POP3 protocol
+    recv_client -> recipient: display email
+  }
+
+  Bounce Handling: {
+    style: {
+      fill: "#ffebee"
+    }
+
+    bounce: Bounced Email {
+      shape: box
+      icon: https://icons.terrastruct.com/essentials/279-network.svg
+    }
+    bounce_server: Returns to Sender {
+      shape: box
+    }
+
+    auth_check -> bounce: if failed
+    bounce -> bounce_server
+    bounce_server -> email_client: delivery failure notification
+  }
+
+  Timeline: {
+    shape: text
+    style.font-size: 10
+    near: bottom-center
+    label: "Typical email delivery: 5 seconds - 5 minutes"
+  }
+}

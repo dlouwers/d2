@@ -1,0 +1,149 @@
+direction: down
+
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+
+UML Class Diagram: {
+  shape: box
+  style: {
+    fill: "#f5f5f5"
+  }
+
+  classes: {
+    Animal: {
+      shape: sql_table
+      id: int [primary_key]
+      name: string
+      age: int
+      weight: float
+      makeSound(): void
+      move(): void
+      eat(food): void
+    }
+
+    Dog: {
+      shape: sql_table
+      breed: string
+      isTrained: boolean
+      bark(): void
+      fetch(object): void
+    }
+
+    Cat: {
+      shape: sql_table
+      indoorOutdoor: string
+      meow(): void
+      scratch(): void
+    }
+
+    Bird: {
+      shape: sql_table
+      wingspan: float
+      canFly: boolean
+      chirp(): void
+      fly(): void
+    }
+
+    Mammal: {
+      shape: sql_table
+      furColor: string
+      numberOfLegs: int
+      nurse(): void
+    }
+
+    WildCat: {
+      shape: sql_table
+      territorySize: float
+      isNocturnal: boolean
+      hunt(): void
+    }
+  }
+
+  Relationships: {
+    shape: text
+    near: top-center
+    style.font-size: 14
+  }
+
+  "classes.Animal" -> "classes.Dog": inherits (is-a)
+  "classes.Animal" -> "classes.Cat": inherits (is-a)
+  "classes.Animal" -> "classes.Bird": inherits (is-a)
+  "classes.Animal" -> "classes.Mammal": inherits (is-a)
+
+  "classes.Dog" -> "classes.Mammal": is also a
+  "classes.Cat" -> "classes.Mammal": is also a
+
+  "classes.Cat" -> "classes.WildCat": specializes
+  "classes.WildCat" -> "classes.Mammal": is also a
+
+  Legend: {
+    shape: text
+    near: bottom-left
+    style.font-size: 11
+    label: |md
+      # Legend
+      - Arrow: inheritance relationship
+      - Shape: sql_table represents a class
+      - Fields: attributes and methods
+    |
+  }
+
+  Composition Example: {
+    shape: box
+    style: {
+      fill: "#fff3e0"
+    }
+    near: bottom-right
+
+    Person: {
+      shape: sql_table
+      name: string
+      pets: Pet[] [composition]
+      adopt(pet): void
+    }
+
+    Pet: {
+      shape: sql_table
+      name: string
+      owner: Person [association]
+      type: string
+    }
+
+    "Person" -> "Pet": owns 1 or more
+  }
+}
+
+Code Example: {
+  shape: box
+  style: {
+    fill: "#e3f2fd"
+  }
+  near: top-right
+  width: 350
+
+  label: |md
+    ```typescript
+    // Class definition
+    abstract class Animal {
+      abstract makeSound(): void;
+    }
+
+    class Dog extends Animal {
+      breed: string;
+      makeSound(): void {
+        this.bark();
+      }
+    }
+
+    class Cat extends Animal {
+      indoorOutdoor: string;
+      makeSound(): void {
+        this.meow();
+      }
+    }
+    ```
+  |
+}

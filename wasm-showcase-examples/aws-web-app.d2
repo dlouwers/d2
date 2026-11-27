@@ -1,0 +1,190 @@
+direction: right
+
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+
+AWS Web App: {
+  shape: box
+  style: {
+    fill: "#fff3e0"
+  }
+
+  Users: {
+    Web Browser {
+      icon: https://icons.terrastruct.com/essentials/200-monitor.svg
+    }
+    Mobile App {
+      icon: https://icons.terrastruct.com/essentials/244-smartphone.svg
+    }
+  }
+
+  Internet: {
+    shape: text
+    style.font-size: 14
+  }
+
+  Web Browser -> Internet
+  Mobile App -> Internet
+
+  AWS Cloud: {
+    shape: box
+    style: {
+      fill: "#e8f5e9"
+      stroke: "#ff9800"
+      stroke-dash: 3
+    }
+
+    CloudFront: {
+      icon: https://icons.terrastruct.com/aws/Networking%20%26%20Content%20Delivery/CloudFront.svg
+      shape: image
+      width: 80
+      height: 80
+    }
+
+    Route53: {
+      icon: https://icons.terrastruct.com/aws/Networking%20%26%20Content%20Delivery/Route%2053.svg
+      shape: image
+      width: 80
+      height: 80
+    }
+
+    ALB: {
+      label: Application Load Balancer
+      icon: https://icons.terrastruct.com/aws/Networking%20%26%20Content%20Delivery/Elastic%20Load%20Balancing.svg
+      shape: image
+      width: 80
+      height: 80
+    }
+
+    ECS Cluster: {
+      style: {
+        fill: "#e3f2fd"
+      }
+
+      Task1: {
+        label: ECS Task
+        icon: https://icons.terrastruct.com/aws/Compute/Elastic%20Container%20Service.svg
+        shape: image
+        width: 60
+        height: 60
+      }
+
+      Task2: {
+        label: ECS Task
+        icon: https://icons.terrastruct.com/aws/Compute/Elastic%20Container%20Service.svg
+        shape: image
+        width: 60
+        height: 60
+      }
+
+      Task3: {
+        label: ECS Task
+        icon: https://icons.terrastruct.com/aws/Compute/Elastic%20Container%20Service.svg
+        shape: image
+        width: 60
+        height: 60
+      }
+
+      AutoScaling: {
+        label: Auto Scaling Group
+        shape: box
+        style: {
+          fill: "#fce4ec"
+        }
+      }
+
+      AutoScaling -> Task1
+      AutoScaling -> Task2
+      AutoScaling -> Task3
+    }
+
+    RDS Database: {
+      label: RDS (PostgreSQL)
+      icon: https://icons.terrastruct.com/aws/Database/Relational%20Database%20Service.svg
+      shape: image
+      width: 80
+      height: 80
+    }
+
+    ElastiCache: {
+      label: ElastiCache (Redis)
+      icon: https://icons.terrastruct.com/aws/Database/ElastiCache.svg
+      shape: image
+      width: 80
+      height: 80
+    }
+
+    S3: {
+      label: S3 Bucket
+      icon: https://icons.terrastruct.com/aws/Storage/Simple%20Storage%20Service.svg
+      shape: image
+      width: 80
+      height: 80
+    }
+
+    CloudWatch: {
+      label: CloudWatch Monitoring
+      icon: https://icons.terrastruct.com/aws/Management%20%26%20Governance/CloudWatch.svg
+      shape: image
+      width: 80
+      height: 80
+    }
+
+    SQS: {
+      label: SQS Queue
+      icon: https://icons.terrastruct.com/aws/Application%20Integration/Simple%20Queue%20Service.svg
+      shape: image
+      width: 80
+      height: 80
+    }
+
+    Lambda: {
+      label: Lambda Functions
+      icon: https://icons.terrastruct.com/aws/Compute/Lambda.svg
+      shape: image
+      width: 80
+      height: 80
+    }
+
+    Route53 -> CloudFront: DNS
+    CloudFront -> ALB: requests
+    ALB -> "ECS Cluster.Task1"
+    ALB -> "ECS Cluster.Task2"
+    ALB -> "ECS Cluster.Task3"
+
+    "ECS Cluster.Task1" -> RDS Database: read/write
+    "ECS Cluster.Task2" -> RDS Database
+    "ECS Cluster.Task3" -> RDS Database
+
+    "ECS Cluster" -> ElastiCache: cache layer
+
+    "ECS Cluster" -> S3: store assets
+    "ECS Cluster" -> SQS: async jobs
+
+    SQS -> Lambda: trigger
+
+    "ECS Cluster" -> CloudWatch: metrics
+    Lambda -> CloudWatch: logs
+  }
+
+  Internet -> CloudFront
+}
+
+Third Party APIs: {
+  stripe: Stripe Payments {
+    icon: https://icons.terrastruct.com/essentials/279-network.svg
+  }
+  sendgrid: SendGrid Email {
+    icon: https://icons.terrastruct.com/essentials/136-envelope.svg
+  }
+  analytics: Analytics Service {
+    icon: https://icons.terrastruct.com/essentials/202-chart.svg
+  }
+}
+
+"AWS Web App.AWS Cloud.ECS Cluster" -> Third Party APIs.stripe: payment processing
+"AWS Web App.AWS Cloud.Lambda" -> Third Party APIs.sendgrid: send emails
+"AWS Web App.AWS Cloud" -> Third Party APIs.analytics: tracking
